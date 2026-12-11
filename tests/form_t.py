@@ -1,0 +1,23 @@
+from playwright.sync_api import sync_playwright
+with sync_playwright() as p:
+    b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
+    pg=b.new_page(viewport={'width':390,'height':800});errs=[]
+    pg.on('pageerror',lambda e:errs.append(str(e)))
+    pg.goto('file:///home/claude/form/index.html');pg.wait_for_selector('#f')
+    pg.fill('[name=name]','Fatma123 احمد');print('name',pg.input_value('[name=name]'))
+    pg.fill('[name=name]','فاطمة أحمد محمود علي')
+    pg.type('[name=nid]','٢abc9801011234567999');print('nid',pg.input_value('[name=nid]'),pg.inner_text('#nidh'))
+    pg.fill('[name=phone]','01012345678');pg.fill('[name=tg]','@x')
+    pg.click('#nx');print('step',pg.inner_text('#st'))
+    pg.select_option('[name=gov]','القاهرة');print('area tag',pg.eval_on_selector('[name=area]','e=>e.tagName+e.options.length'))
+    pg.click('#nx');print('err',pg.inner_text('.fld[data-k=area] .er'))
+    pg.select_option('[name=area]',index=len(pg.query_selector_all('[name=area] option'))-1);print('other vis',pg.is_visible('[name=area_other]'))
+    pg.screenshot(path='/home/claude/t/f1.png')
+    pg.select_option('[name=gov]','أسيوط');print('area tag2',pg.eval_on_selector('[name=area]','e=>e.tagName'))
+    print('grad hidden',pg.eval_on_selector('.fld[data-k=grad]','e=>e.hidden'))
+    pg.click('#nx');print('step',pg.inner_text('#st'))
+    pg.select_option('[name=qual]','متخرجة من الجامعة');print('grad hidden',pg.eval_on_selector('.fld[data-k=grad]','e=>e.hidden'))
+    print([pg.inner_text('.fld[data-k=%s] label'%k) for k in ['grad','fJob','mJob','sib']])
+    pg.screenshot(path='/home/claude/t/f2.png',full_page=True)
+    pg.click('#nx');print('step',pg.inner_text('#st'))
+    print(errs)

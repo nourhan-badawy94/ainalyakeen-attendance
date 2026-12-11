@@ -1,0 +1,26 @@
+import asyncio
+from playwright.async_api import async_playwright
+async def main():
+    async with async_playwright() as p:
+        b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
+        c=await b.new_context(viewport={'width':390,'height':844},device_scale_factor=2,is_mobile=True,has_touch=True)
+        pg=await c.new_page();pg.on('pageerror',lambda e:print('E',str(e)[:200]))
+        await pg.goto('file:///home/claude/form/index.html');await pg.wait_for_timeout(600)
+        await pg.click('#nx');await pg.wait_for_timeout(500);await pg.screenshot(path='/tmp/f2.png')
+        await pg.fill('[name=name]','سارة أحمد محمد علي');await pg.fill('[name=nid]','30001011234567');await pg.fill('[name=phone]','01012345678');await pg.fill('[name=tg]','sara')
+        await pg.click('#nx');await pg.wait_for_timeout(600)
+        print('step',await pg.inner_text('#st'))
+        await pg.fill('[name=qual]','بكالوريوس');await pg.locator('[name=prevStudy][value="لا"]').click(force=True)
+        await pg.click('#nx');await pg.wait_for_timeout(600);print('step',await pg.inner_text('#st'))
+        await pg.locator('[name=ill][value="نعم"]').click(force=True);await pg.locator('[name=meds][value="لا"]').click(force=True);await pg.fill('[name=illWhich]','سكر');await pg.fill('[name=emer]','0100 أخت')
+        await pg.screenshot(path='/tmp/f3.png')
+        await pg.click('#nx');await pg.wait_for_timeout(600);print('step',await pg.inner_text('#st'))
+        await pg.locator('[name=shift][value="split"]').click(force=True)
+        await pg.screenshot(path='/tmp/f4.png')
+        await pg.click('#nx');await pg.wait_for_timeout(600);print('step',await pg.inner_text('#st'))
+        await pg.fill('[name=paidAmt]','1500');await pg.locator('[name=payMethod][value="wallet"]').click(force=True)
+        await pg.screenshot(path='/tmp/f5.png')
+        await pg.click('#nx');await pg.wait_for_timeout(600);print('step',await pg.inner_text('#st'))
+        await pg.screenshot(path='/tmp/f6.png')
+        await b.close()
+asyncio.run(main())
